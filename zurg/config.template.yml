@@ -1,0 +1,21 @@
+zurg: v1
+token: RD_TOKEN_PLACEHOLDER
+port: 9999
+concurrent_workers: 20
+check_for_changes_every_secs: 15
+ignore_renames: true
+retain_rd_torrent_name: true
+hide_broken_torrents: true
+retry_503_errors: true
+
+directories:
+  shows:
+    group_order: 20
+    group: media
+    filters:
+      - has_episodes: true
+  movies:
+    group_order: 10
+    group: media
+    filters:
+      - any_file_inside_regex: /\.(mkv|mp4|avi|mov|webm|m4v|ts|wmv|m2ts)$/i

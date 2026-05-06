@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santa Doutrina</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;color:#e8e8ec;min-height:100vh;background:linear-gradient(135deg,#0a0a14 0%,#1a0f2e 50%,#0a1a2e 100%);background-attachment:fixed;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(at 20% 10%,rgba(123,97,255,0.18),transparent 50%),radial-gradient(at 80% 90%,rgba(251,191,36,0.10),transparent 50%),radial-gradient(at 60% 50%,rgba(34,211,238,0.08),transparent 50%);pointer-events:none;z-index:0}
+.app{display:grid;grid-template-columns:240px 1fr 340px;gap:20px;padding:20px;min-height:100vh;position:relative;z-index:1}
+.glass{background:rgba(20,20,30,0.55);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(255,255,255,0.08);border-radius:18px;box-shadow:0 8px 32px rgba(0,0,0,0.25)}
+.sidebar{padding:24px 18px;display:flex;flex-direction:column;gap:6px;height:fit-content;position:sticky;top:20px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:14px}
+.brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:18px}
+.brand-text{font-weight:700;font-size:14px}
+.brand-text small{display:block;color:#888;font-weight:400;font-size:11px}
+.nav-section{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#666;padding:14px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:10px;color:#bbb;text-decoration:none;font-size:13px;transition:all .15s;cursor:pointer;background:none;border:0;width:100%;text-align:left;font-family:inherit}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:#fff}
+.nav-item.active{background:rgba(123,97,255,0.18);color:#c4b5fd}
+.nav-item .ico{width:18px;text-align:center;font-size:14px}
+.main{display:flex;flex-direction:column;gap:20px;min-width:0}
+.header{padding:20px 26px;display:flex;justify-content:space-between;align-items:center}
+.greet h1{font-size:22px;font-weight:700;margin-bottom:3px}
+.greet p{color:#888;font-size:13px}
+.time{text-align:right;font-variant-numeric:tabular-nums}
+.time-now{font-size:24px;font-weight:600;letter-spacing:0.5px}
+.time-date{font-size:11px;color:#888;text-transform:capitalize}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{padding:18px;border-radius:16px;position:relative;overflow:hidden}
+.stat-yellow{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1a1a}
+.stat-orange{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff}
+.stat-green{background:linear-gradient(135deg,#34d399,#059669);color:#fff}
+.stat-blue{background:linear-gradient(135deg,#60a5fa,#2563eb);color:#fff}
+.stat-icon{position:absolute;right:14px;top:14px;font-size:22px;opacity:0.4}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;opacity:0.85;margin-bottom:6px;font-weight:600}
+.stat-value{font-size:32px;font-weight:700;line-height:1}
+.stat-sub{font-size:11px;opacity:0.75;margin-top:6px}
+.section{padding:22px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.section-title{font-size:15px;font-weight:600}
+.tabs{display:flex;gap:6px;background:rgba(0,0,0,0.2);padding:3px;border-radius:8px}
+.tab{padding:6px 14px;border-radius:6px;font-size:11px;color:#888;cursor:pointer;border:0;background:transparent;font-weight:500}
+.tab.active{background:rgba(255,255,255,0.1);color:#fff}
+.list{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto}
+.list::-webkit-scrollbar{width:6px}.list::-webkit-scrollbar-track{background:transparent}.list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px}
+.list-item{display:flex;align-items:center;gap:12px;padding:11px 14px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid rgba(255,255,255,0.04)}
+.list-item .name{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{border:0;background:rgba(99,102,241,0.18);color:#a5b4fc;padding:6px 12px;border-radius:7px;font-size:11px;cursor:pointer;font-weight:600}
+.btn:hover{background:rgba(99,102,241,0.3)}
+.btn-restore{background:rgba(34,197,94,0.18);color:#86efac}
+.btn-rd{background:rgba(245,158,11,0.18);color:#fcd34d}
+.btn-play{background:rgba(168,85,247,0.18);color:#d8b4fe;padding:6px 10px;font-size:13px}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.fpill{padding:5px 11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;color:#aaa;font-size:11px;cursor:pointer;font-family:inherit;font-weight:500;transition:all .15s}
+.fpill:hover{background:rgba(255,255,255,0.08);color:#fff}
+.fpill.active{background:rgba(123,97,255,0.25);border-color:rgba(123,97,255,0.5);color:#c4b5fd}
+.season-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.season-tab{padding:8px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:#aaa;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;transition:all .15s}
+.season-tab:hover{background:rgba(255,255,255,0.08);color:#fff}
+.season-tab.active{background:rgba(168,85,247,0.25);border-color:rgba(168,85,247,0.5);color:#d8b4fe}
+.ep-actions{margin-bottom:14px}
+.ep-item{display:flex;gap:12px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all .15s;align-items:flex-start}
+.ep-item:hover{background:rgba(255,255,255,0.06);border-color:rgba(168,85,247,0.3)}
+.ep-still{width:130px;aspect-ratio:16/9;border-radius:7px;object-fit:cover;flex-shrink:0;background:#222}
+.ep-still-empty{display:flex;align-items:center;justify-content:center;font-size:28px;opacity:0.3}
+.ep-info{flex:1;min-width:0}
+.ep-num{font-size:11px;color:#888;font-weight:700;letter-spacing:1px;margin-bottom:3px}
+.ep-name{font-size:14px;font-weight:600;margin-bottom:4px;color:#fff}
+.ep-meta{font-size:11px;color:#888;margin-bottom:6px}
+.ep-overview{font-size:12px;color:#aaa;line-height:1.4}
+.ep-action{font-size:24px;color:#888;align-self:center;padding-right:6px}
+.ep-item:hover .ep-action{color:#d8b4fe}
+.sort-pill.active{background:rgba(34,211,238,0.2);border-color:rgba(34,211,238,0.4);color:#67e8f9}
+.btn-play:hover{background:rgba(168,85,247,0.3)}
+.player-modal{display:none;position:fixed;inset:0;background:rgba(5,5,10,0.98);z-index:200;align-items:center;justify-content:center;flex-direction:column;padding:18px;backdrop-filter:blur(20px)}
+.player-modal.show{display:flex}
+.player-modal video{max-width:100%;max-height:75vh;border-radius:10px;background:#000;box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+.player-topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;background:linear-gradient(180deg,rgba(0,0,0,0.8),transparent);z-index:2}
+.player-title-wrap{flex:1;min-width:0}
+.player-title{color:#fff;font-size:14px;font-weight:600;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-meta{color:#888;font-size:11px;margin-top:3px}
+.player-actions{display:flex;gap:8px}
+.player-action{background:rgba(255,255,255,0.08);border:0;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background .15s}
+.player-action:hover{background:rgba(255,255,255,0.18)}
+.player-controls{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:90vw;margin-top:14px;padding:0 6px;flex-wrap:wrap;gap:10px}
+.player-shortcuts{display:flex;gap:14px;color:#666;font-size:11px;flex-wrap:wrap}
+.player-shortcuts kbd{background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:4px;color:#aaa;font-family:monospace;font-size:10px;border:1px solid rgba(255,255,255,0.08)}
+.player-extras{display:flex;gap:8px}
+.player-extras select{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#ddd;padding:5px 10px;border-radius:6px;font-size:11px;cursor:pointer}
+.player-error{display:none;flex-direction:column;align-items:center;gap:14px;padding:30px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:12px;margin-top:20px;max-width:500px}
+.player-error-msg{color:#fca5a5;font-size:13px;text-align:center}
+video::cue{background:rgba(0,0,0,0.85);color:#fff;font-family:system-ui;font-size:1.1em;padding:4px 10px;border-radius:4px}
+.btn-arr{background:rgba(99,102,241,0.18);color:#a5b4fc}
+.activity-panel{padding:22px;height:fit-content;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto}
+.activity-panel::-webkit-scrollbar{width:6px}.activity-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px}
+.activity{display:flex;flex-direction:column;gap:8px}
+.activity-item{display:flex;gap:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04)}
+.activity-icon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.icon-radarr{background:rgba(251,191,36,0.18);color:#fde047}
+.icon-sonarr{background:rgba(96,165,250,0.18);color:#93c5fd}
+.activity-body{flex:1;min-width:0}
+.activity-title{font-size:12px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.activity-meta{font-size:10px;color:#777;margin-top:3px;display:flex;gap:8px}
+.tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+.tag-import{background:rgba(34,197,94,0.18);color:#86efac}
+.tag-grab{background:rgba(96,165,250,0.18);color:#93c5fd}
+.tag-delete{background:rgba(239,68,68,0.18);color:#fca5a5}
+.empty{text-align:center;color:#555;padding:18px;font-size:12px;font-style:italic}
+.bar{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;background:linear-gradient(90deg,#7b61ff,#3b82f6);transition:width .4s}
+.bar-fill.done{background:#22c55e}.bar-fill.error{background:#ef4444}
+.disk-bar{height:8px;background:rgba(0,0,0,0.3);border-radius:4px;overflow:hidden;margin-top:8px}
+.disk-fill{height:100%;background:linear-gradient(90deg,#34d399,#059669);transition:width .4s}
+.disk-fill.warn{background:linear-gradient(90deg,#fb923c,#ea580c)}
+.disk-fill.danger{background:linear-gradient(90deg,#ef4444,#b91c1c)}
+.search-bar{display:flex;gap:10px;margin-bottom:18px}
+.search-input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.08);color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;font-family:inherit;outline:none}
+.search-input:focus{border-color:rgba(123,97,255,0.5);background:rgba(0,0,0,0.4)}
+.discover-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.dtab{padding:7px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:#aaa;font-size:12px;cursor:pointer;font-family:inherit}
+.dtab.active{background:rgba(123,97,255,0.2);border-color:rgba(123,97,255,0.4);color:#c4b5fd}
+.discover-groups{margin-bottom:18px}
+.dgroup-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#666;margin-bottom:8px;font-weight:600}
+.poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.poster{cursor:pointer;border-radius:10px;overflow:hidden;background:#1a1a24;aspect-ratio:2/3;position:relative;transition:transform .2s;border:1px solid rgba(255,255,255,0.04)}
+.poster:hover{transform:scale(1.04);border-color:rgba(123,97,255,0.4)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.poster-info{position:absolute;bottom:0;left:0;right:0;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,0.95));font-size:11px;font-weight:600;color:#fff;line-height:1.2}
+.poster-rating{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.7);color:#fde047;padding:2px 6px;border-radius:5px;font-size:10px;font-weight:600}
+.poster-type{position:absolute;top:6px;left:6px;background:rgba(0,0,0,0.7);padding:2px 6px;border-radius:5px;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:100;backdrop-filter:blur(8px);overflow-y:auto;padding:30px}
+.modal.show{display:block}
+.modal-content{max-width:1000px;margin:auto;background:rgba(20,20,30,0.95);border:1px solid rgba(255,255,255,0.08);border-radius:18px;overflow:hidden}
+.modal-bg{height:280px;background-size:cover;background-position:center;position:relative}
+.modal-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(20,20,30,0.95))}
+.modal-close{position:fixed;top:30px;right:30px;background:rgba(0,0,0,0.7);border:0;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px;z-index:101}
+.modal-body{padding:24px;margin-top:-80px;position:relative;z-index:2}
+.modal-poster{width:140px;float:left;margin-right:20px;border-radius:10px;border:2px solid rgba(255,255,255,0.1);box-shadow:0 8px 24px rgba(0,0,0,0.4)}
+.modal-title{font-size:24px;font-weight:700;margin-bottom:6px}
+.modal-meta{color:#888;font-size:13px;margin-bottom:14px}
+.modal-meta span{margin-right:10px}
+.modal-overview{font-size:13px;color:#bbb;line-height:1.5;margin-bottom:18px}
+.lib-status{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.status-badge{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(255,255,255,0.06);color:#aaa}
+.status-badge.in-lib{background:rgba(34,197,94,0.18);color:#86efac}
+.releases-section{clear:both;margin-top:20px;border-top:1px solid rgba(255,255,255,0.08);padding-top:20px}
+.releases-section h3{font-size:14px;margin-bottom:12px;color:#ccc}
+.release{padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);border-radius:10px;margin-bottom:8px}
+.release-row1{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.release-name{flex:1;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace}
+.release-meta{display:flex;gap:10px;font-size:10px;color:#888;margin-bottom:8px;flex-wrap:wrap}
+.release-meta .indexer{color:#fde047;font-weight:600}
+.release-actions{display:flex;gap:6px;flex-wrap:wrap}
+.release-actions button{padding:5px 10px;font-size:10px}
+.add-arr-row{display:flex;gap:8px;margin-bottom:18px}
+.add-arr-row button{flex:1;padding:11px;font-size:12px;font-weight:600}
+.toast{position:fixed;bottom:20px;right:20px;background:rgba(20,30,20,0.95);border:1px solid #16a34a;color:#86efac;padding:12px 18px;border-radius:10px;z-index:1000;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,0.4)}
+.toast.error{background:rgba(30,20,20,0.95);border-color:#dc2626;color:#fca5a5}
+.loader{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.2);border-top-color:#a5b4fc;border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-grid{display:flex;align-items:center;justify-content:center;padding:40px;color:#666}
+.view{display:none}
+.view.active{display:flex;flex-direction:column;gap:20px}
+@media (max-width:1100px){.app{grid-template-columns:1fr}.sidebar,.activity-panel{position:static}.modal-poster{width:100px}}
+</style></head>
+<body>
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="brand"><div class="brand-icon">🎬</div><div class="brand-text">Santa Doutrina<small>media center</small></div></div>
+    <div class="nav-section">Dashboard</div>
+    <button class="nav-item active" data-view="home"><span class="ico">🏠</span>Início</button>
+    <button class="nav-item" data-view="discover"><span class="ico">🔍</span>Descobrir</button>
+    <div class="nav-section">Mídia</div>
+    <a class="nav-item" href="https://jellyfin.santadoutrina.cloud" target="_blank"><span class="ico">▶</span>Jellyfin</a>
+    <a class="nav-item" href="https://jellyseerr.santadoutrina.cloud" target="_blank"><span class="ico">📋</span>Jellyseerr</a>
+    <div class="nav-section">Automação</div>
+    <a class="nav-item" href="https://radarr.santadoutrina.cloud" target="_blank"><span class="ico">🎞</span>Radarr</a>
+    <a class="nav-item" href="https://sonarr.santadoutrina.cloud" target="_blank"><span class="ico">📺</span>Sonarr</a>
+    <a class="nav-item" href="https://prowlarr.santadoutrina.cloud" target="_blank"><span class="ico">🔎</span>Prowlarr</a>
+    <a class="nav-item" href="https://bazarr.santadoutrina.cloud" target="_blank"><span class="ico">💬</span>Bazarr</a>
+    <div class="nav-section">Downloads</div>
+    <a class="nav-item" href="https://qbit.santadoutrina.cloud" target="_blank"><span class="ico">⬇</span>qBittorrent</a>
+    <a class="nav-item" href="https://rdtclient.santadoutrina.cloud" target="_blank"><span class="ico">⚡</span>Real-Debrid</a>
+    <div class="nav-section">Ferramentas</div>
+    <a class="nav-item" href="https://files.santadoutrina.cloud" target="_blank"><span class="ico">📁</span>Arquivos</a>
+    <a class="nav-item" href="https://firefox.santadoutrina.cloud" target="_blank"><span class="ico">🦊</span>Firefox VPS</a>
+    <a class="nav-item" href="https://uptime.santadoutrina.cloud" target="_blank"><span class="ico">📊</span>Uptime</a>
+  </aside>
+
+  <main class="main">
+    <div class="header glass">
+      <div class="greet"><h1 id="greeting">Olá!</h1><p id="page-subtitle">Aqui está sua mídia hoje</p></div>
+      <div class="time"><div class="time-now" id="time-now">--:--</div><div class="time-date" id="time-date">--</div></div>
+    </div>
+
+    <!-- HOME VIEW -->
+    <div class="view active" id="view-home">
+      <div class="stats">
+        <div class="stat stat-yellow"><div class="stat-icon">🎬</div><div class="stat-label">Filmes Hot</div><div class="stat-value" id="s-movies">0</div><div class="stat-sub">na VPS</div></div>
+        <div class="stat stat-orange"><div class="stat-icon">📺</div><div class="stat-label">Séries</div><div class="stat-value" id="s-series">0</div><div class="stat-sub">no catálogo</div></div>
+        <div class="stat stat-green"><div class="stat-icon">❄</div><div class="stat-label">Cold Storage</div><div class="stat-value" id="s-cold">0</div><div class="stat-sub">no Drive</div></div>
+        <div class="stat stat-blue"><div class="stat-icon">⬇</div><div class="stat-label">Baixando</div><div class="stat-value" id="s-dl">0</div><div class="stat-sub" id="s-disk">disco --</div></div>
+      </div>
+      <div class="section glass">
+        <div class="section-head"><div class="section-title">📊 Disco da VPS</div><div id="disk-text" style="font-size:12px;color:#888"></div></div>
+        <div class="disk-bar"><div class="disk-fill" id="disk-fill" style="width:0%"></div></div>
+      </div>
+      <div class="section glass">
+        <div class="section-head">
+          <div class="section-title">🗄 Biblioteca</div>
+          <div class="tabs"><button class="tab active" onclick="switchLibTab(0)">🔥 Hot</button><button class="tab" onclick="switchLibTab(1)">❄ Cold</button></div>
+        </div>
+        <div class="list" id="hot-list"></div>
+        <div class="list" id="cold-list" style="display:none"></div>
+      </div>
+      <div class="section glass" id="jobs-section" style="display:none">
+        <div class="section-head"><div class="section-title">⚙ Jobs em andamento</div><button class="btn" onclick="clearJobs()">Limpar</button></div>
+        <div class="list" id="jobs-list"></div>
+      </div>
+    </div>
+
+    <!-- DISCOVER VIEW -->
+    <div class="view" id="view-discover">
+      <div class="section glass">
+        <div class="search-bar">
+          <input class="search-input" id="search-input" placeholder="Buscar filme ou série..." />
+          <button class="btn" onclick="doSearch()" style="padding:11px 20px">Buscar</button>
+        </div>
+        <div class="discover-groups">
+          <div class="dgroup-label">🌍 Geral</div>
+          <div class="discover-tabs">
+            <button class="dtab active" onclick="loadCategory('trending-movies')">🔥 Filmes Trending</button>
+            <button class="dtab" onclick="loadCategory('trending-tv')">🔥 Séries Trending</button>
+            <button class="dtab" onclick="loadCategory('popular-movies')">⭐ Pop Filmes</button>
+            <button class="dtab" onclick="loadCategory('popular-tv')">⭐ Pop Séries</button>
+            <button class="dtab" onclick="loadCategory('top-movies')">🏆 Top Filmes</button>
+            <button class="dtab" onclick="loadCategory('top-tv')">🏆 Top Séries</button>
+            <button class="dtab" onclick="loadCategory('now-playing')">🎟️ Em Cartaz</button>
+            <button class="dtab" onclick="loadCategory('upcoming')">🔜 Em Breve</button>
+          </div>
+          <div class="dgroup-label" style="margin-top:14px">📺 Streaming Brasil</div>
+          <div class="discover-tabs">
+            <button class="dtab" onclick="loadCategory('netflix-movies')" style="background:rgba(229,9,20,0.15);border-color:rgba(229,9,20,0.4);color:#ff6b6b">🅽 Netflix Filmes</button>
+            <button class="dtab" onclick="loadCategory('netflix-tv')" style="background:rgba(229,9,20,0.15);border-color:rgba(229,9,20,0.4);color:#ff6b6b">🅽 Netflix Séries</button>
+            <button class="dtab" onclick="loadCategory('prime-movies')" style="background:rgba(0,168,225,0.15);border-color:rgba(0,168,225,0.4);color:#4fc3f7">📦 Prime Filmes</button>
+            <button class="dtab" onclick="loadCategory('prime-tv')" style="background:rgba(0,168,225,0.15);border-color:rgba(0,168,225,0.4);color:#4fc3f7">📦 Prime Séries</button>
+            <button class="dtab" onclick="loadCategory('disney-movies')" style="background:rgba(17,60,207,0.18);border-color:rgba(17,60,207,0.5);color:#7aa3ff">🏰 Disney+ Filmes</button>
+            <button class="dtab" onclick="loadCategory('disney-tv')" style="background:rgba(17,60,207,0.18);border-color:rgba(17,60,207,0.5);color:#7aa3ff">🏰 Disney+ Séries</button>
+            <button class="dtab" onclick="loadCategory('hbo-movies')" style="background:rgba(140,77,220,0.15);border-color:rgba(140,77,220,0.4);color:#c084fc">🎭 HBO Filmes</button>
+            <button class="dtab" onclick="loadCategory('hbo-tv')" style="background:rgba(140,77,220,0.15);border-color:rgba(140,77,220,0.4);color:#c084fc">🎭 HBO Séries</button>
+            <button class="dtab" onclick="loadCategory('appletv-movies')" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.2)"> Apple TV+ Filmes</button>
+            <button class="dtab" onclick="loadCategory('appletv-tv')" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.2)"> Apple TV+ Séries</button>
+            <button class="dtab" onclick="loadCategory('globoplay-movies')" style="background:rgba(255,156,28,0.15);border-color:rgba(255,156,28,0.4);color:#ffb74d">G Globoplay Filmes</button>
+            <button class="dtab" onclick="loadCategory('globoplay-tv')" style="background:rgba(255,156,28,0.15);border-color:rgba(255,156,28,0.4);color:#ffb74d">G Globoplay Séries</button>
+          </div>
+          <div class="dgroup-label" style="margin-top:14px">🇧🇷 Brasileiro & 🇯🇵 Anime</div>
+          <div class="discover-tabs">
+            <button class="dtab" onclick="loadCategory('br-movies')">🇧🇷 Filmes BR</button>
+            <button class="dtab" onclick="loadCategory('anime')">🇯🇵 Anime</button>
+          </div>
+        </div>
+        <div class="poster-grid" id="poster-grid"><div class="loading-grid"><div class="loader"></div></div></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="activity-panel glass">
+    <div class="section-head"><div class="section-title">⚡ Atividade recente</div></div>
+    <div class="activity" id="activity"></div>
+  </aside>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <button class="modal-close" onclick="closeModal()">×</button>
+  <div class="modal-content" id="modal-content"></div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+const IMG="https://image.tmdb.org/t/p";
+let currentView="home", currentCategory="trending-movies", activeJobs=new Set(), currentItem=null;
+
+function tick(){
+  const d=new Date();
+  document.getElementById("time-now").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("time-date").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  const h=d.getHours();
+  document.getElementById("greeting").textContent=h<12?"Bom dia ☀":h<18?"Boa tarde 🌤":"Boa noite 🌙"
+}
+function toast(msg, error){
+  const t=document.createElement("div");
+  t.className="toast"+(error?" error":"");t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),4000)
+}
+function switchView(v){
+  currentView=v;
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));
+  document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===v));
+  document.getElementById("page-subtitle").textContent=v==="discover"?"Descobrir e adicionar conteúdo":"Aqui está sua mídia hoje";
+  if(v==="discover" && document.getElementById("poster-grid").children.length<=1)loadCategory("trending-movies")
+}
+async function refreshStats(){
+  const r=await fetch("/api/stats");const s=await r.json();
+  document.getElementById("s-movies").textContent=s.movies;
+  document.getElementById("s-series").textContent=s.series;
+  document.getElementById("s-cold").textContent=s.cold;
+  document.getElementById("s-dl").textContent=s.downloads;
+  document.getElementById("s-disk").textContent="disco "+s.disk_percent+"%";
+  document.getElementById("disk-text").textContent=s.disk_used_gb+" GB / "+s.disk_total_gb+" GB ("+s.disk_percent+"%)";
+  const f=document.getElementById("disk-fill");
+  f.style.width=s.disk_percent+"%";
+  f.className="disk-fill"+(s.disk_percent>80?" danger":s.disk_percent>60?" warn":"")
+}
+function escAttr(s){return String(s).replace(/'/g,"&apos;").replace(/"/g,"&quot;")}
+async function refreshList(){
+  const r=await fetch("/api/list");const d=await r.json();
+  document.getElementById("hot-list").innerHTML=d.hot.length?d.hot.map(n=>'<div class="list-item"><span class="name">'+n+'</span><button class="btn btn-play" onclick="playFile(\'hot\',\''+escAttr(n)+'\')">▶</button><button class="btn" onclick="act(\'archive\',\''+escAttr(n)+'\')">→ Arquivar</button></div>').join(""):'<div class="empty">Vazio</div>';
+  document.getElementById("cold-list").innerHTML=d.cold.length?d.cold.map(n=>'<div class="list-item"><span class="name">'+n+'</span><button class="btn btn-play" onclick="playFile(\'cold\',\''+escAttr(n)+'\')">▶</button><button class="btn btn-restore" onclick="act(\'restore\',\''+escAttr(n)+'\')">← Restaurar</button></div>').join(""):'<div class="empty">Vazio</div>'
+}
+async function refreshActivity(){
+  const r=await fetch("/api/activity");const d=await r.json();
+  document.getElementById("activity").innerHTML=d.length?d.map(e=>{
+    const ic=e.type==="radarr"?"🎞":"📺";const cls=e.type==="radarr"?"icon-radarr":"icon-sonarr";
+    let tagCls="tag-grab";
+    if(e.event.toLowerCase().includes("import"))tagCls="tag-import";
+    if(e.event.toLowerCase().includes("delet"))tagCls="tag-delete";
+    return '<div class="activity-item"><div class="activity-icon '+cls+'">'+ic+'</div><div class="activity-body"><div class="activity-title">'+e.title+'</div><div class="activity-meta"><span class="tag '+tagCls+'">'+e.event+'</span></div></div></div>'
+  }).join(""):'<div class="empty">Sem atividade</div>'
+}
+async function refreshJobs(){
+  const r=await fetch("/api/jobs");const d=await r.json();
+  const wasRunning=activeJobs.size>0;
+  activeJobs=new Set(Object.entries(d).filter(([k,j])=>j.status==="running").map(([k])=>k));
+  if(wasRunning&&activeJobs.size===0){refreshList();refreshStats()}
+  const items=Object.entries(d);
+  document.getElementById("jobs-section").style.display=items.length?"block":"none";
+  document.getElementById("jobs-list").innerHTML=items.reverse().map(([id,j])=>{
+    const ic=j.action==="archive"?"→":"←";
+    const tagCls=j.status==="done"?"tag-import":j.status==="error"?"tag-delete":"tag-grab";
+    return '<div class="list-item" style="display:block"><div style="display:flex;justify-content:space-between"><span class="name">'+ic+' '+j.name+'</span><span class="tag '+tagCls+'">'+j.status+'</span></div><div class="bar"><div class="bar-fill '+j.status+'" style="width:'+j.percent+'%"></div></div><div style="display:flex;gap:12px;margin-top:5px;font-size:10px;color:#888"><span>'+j.percent+'%</span>'+(j.transferred?'<span>'+j.transferred+'</span>':'')+(j.speed?'<span>⚡ '+j.speed+'</span>':'')+(j.eta?'<span>ETA '+j.eta+'</span>':'')+'</div></div>'
+  }).join("")
+}
+async function act(action,name){
+  await fetch("/api/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,name})});
+  refreshJobs()
+}
+async function clearJobs(){await fetch("/api/jobs/clear",{method:"POST"});refreshJobs()}
+function switchLibTab(i){
+  const tabs=document.querySelectorAll("#view-home .tab");
+  tabs.forEach((t,j)=>t.classList.toggle("active",i===j));
+  document.getElementById("hot-list").style.display=i===0?"flex":"none";
+  document.getElementById("cold-list").style.display=i===1?"flex":"none"
+}
+
+// DISCOVER
+async function loadCategory(cat){
+  currentCategory=cat;
+  document.querySelectorAll(".dtab").forEach(t=>t.classList.remove("active"));
+  const ev=event;if(ev&&ev.target)ev.target.classList.add("active");
+  document.getElementById("poster-grid").innerHTML='<div class="loading-grid"><div class="loader"></div></div>';
+  const r=await fetch("/api/discover/"+cat);const d=await r.json();
+  renderPosters(d.results||[],cat.includes("tv")?"tv":"movie")
+}
+async function doSearch(){
+  const q=document.getElementById("search-input").value.trim();
+  if(!q)return loadCategory(currentCategory);
+  document.getElementById("poster-grid").innerHTML='<div class="loading-grid"><div class="loader"></div></div>';
+  const r=await fetch("/api/discover/search?q="+encodeURIComponent(q));const d=await r.json();
+  renderPosters(d.results||[],"mixed")
+}
+function renderPosters(items,defaultType){
+  const grid=document.getElementById("poster-grid");
+  if(!items.length){grid.innerHTML='<div class="empty">Nada encontrado</div>';return}
+  grid.innerHTML=items.filter(i=>i.poster_path).map(i=>{
+    const type=i.media_type||defaultType;
+    const title=i.title||i.name||"";
+    const date=i.release_date||i.first_air_date||"";
+    const year=date?date.split("-")[0]:"";
+    const rating=i.vote_average?i.vote_average.toFixed(1):"";
+    return '<div class="poster" onclick="openModal(\''+type+'\','+i.id+')">'
+      +'<img src="'+IMG+'/w342'+i.poster_path+'" loading="lazy">'
+      +(rating?'<div class="poster-rating">★ '+rating+'</div>':'')
+      +'<div class="poster-type">'+(type==="tv"?"Série":"Filme")+'</div>'
+      +'<div class="poster-info">'+title+(year?'<br><span style="opacity:0.7;font-weight:400">'+year+'</span>':'')+'</div>'
+      +'</div>'
+  }).join("")
+}
+
+async function openModal(type,id){
+  document.getElementById("modal").classList.add("show");
+  document.getElementById("modal-content").innerHTML='<div class="loading-grid"><div class="loader"></div></div>';
+  const r=await fetch("/api/discover/details/"+type+"/"+id);const d=await r.json();
+  currentItem={type,id,data:d};
+  const title=d.title||d.name||"";
+  const orig=d.original_title||d.original_name||"";
+  const year=(d.release_date||d.first_air_date||"").split("-")[0];
+  const rating=d.vote_average?d.vote_average.toFixed(1):"";
+  const runtime=d.runtime||(d.episode_run_time&&d.episode_run_time[0])||"";
+  const genres=(d.genres||[]).map(g=>g.name).join(" · ");
+  const bg=d.backdrop_path?IMG+"/original"+d.backdrop_path:"";
+  const poster=d.poster_path?IMG+"/w342"+d.poster_path:"";
+  
+  document.getElementById("modal-content").innerHTML=
+    (bg?'<div class="modal-bg" style="background-image:url('+bg+')"></div>':'')
+    +'<div class="modal-body">'
+    +(poster?'<img class="modal-poster" src="'+poster+'">':'')
+    +'<div class="modal-title">'+title+'</div>'
+    +'<div class="modal-meta">'
+    +(year?'<span>📅 '+year+'</span>':'')
+    +(rating?'<span>⭐ '+rating+'</span>':'')
+    +(runtime?'<span>⏱ '+runtime+' min</span>':'')
+    +(genres?'<span>🎭 '+genres+'</span>':'')
+    +'</div>'
+    +(orig&&orig!==title?'<div style="color:#666;font-size:12px;margin-bottom:10px">Título original: '+orig+'</div>':'')
+    +'<div class="modal-overview">'+(d.overview||"Sem sinopse disponível")+'</div>'
+    +'<div class="lib-status" id="lib-status"></div>'
+    +'<div class="add-arr-row">'
+    +'<button class="btn btn-arr" onclick="addToArr()">📥 Adicionar no '+(type==="tv"?"Sonarr":"Radarr")+' (busca melhor release)</button>'
+    +'</div>'
+    +'<div class="releases-section"><h3 style="margin-bottom:14px">🎬 Releases nos indexers</h3><div class="filter-bar"><button class="fpill" data-f="audio_ptbr">🇧🇷 Áudio PT-BR</button><button class="fpill" data-f="sub_ptbr">📝 Legenda PT-BR</button><button class="fpill" data-f="public">🌐 Público</button><button class="fpill" data-f="private">🔒 Privado</button><button class="fpill" data-f="2160p">4K</button><button class="fpill" data-f="1080p">1080p</button><button class="fpill" data-f="720p">720p</button><button class="fpill" data-f="bluray">BluRay</button><button class="fpill" data-f="webdl">WEB-DL</button></div><div class="filter-bar" style="margin-bottom:14px"><label style="color:#888;font-size:11px;display:flex;align-items:center;gap:6px;margin-right:10px">Ordenar:</label><button class="fpill sort-pill active" data-sort="seeders">🌱 Seeders</button><button class="fpill sort-pill" data-sort="size-asc">💾 Menor</button><button class="fpill sort-pill" data-sort="size-desc">💾 Maior</button></div><div id="releases"><div class="loading-grid"><div class="loader"></div></div></div></div>'
+    +'</div>';
+  
+  // check library
+  fetch("/api/in-library?title="+encodeURIComponent(title)+"&year="+year).then(r=>r.json()).then(s=>{
+    document.getElementById("lib-status").innerHTML=
+      (s.in_hot?'<span class="status-badge in-lib">✅ Já no Hot (VPS)</span>':'')
+      +(s.in_radarr?'<span class="status-badge in-lib">📥 No Radarr</span>':'')
+      +(s.in_sonarr?'<span class="status-badge in-lib">📺 No Sonarr</span>':'')
+      ||'<span class="status-badge">Não está na biblioteca ainda</span>'
+  });
+  
+  // For TV: load seasons, for movies: load releases directly
+  if(type==="tv"){
+    loadSeasonsView(currentItem.id, title);
+  } else {
+    const queries=[title];
+    if(orig&&orig!==title)queries.push(orig);
+    const allRel=[];
+    for(const q of queries){
+      try{
+        const rr=await fetch("/api/releases?q="+encodeURIComponent(q));
+        const data=await rr.json();
+        if(Array.isArray(data))allRel.push(...data)
+      }catch(e){}
+    }
+    const seen=new Set();
+    const unique=allRel.filter(r=>{if(seen.has(r.guid))return false;seen.add(r.guid);return true});
+    renderReleases(unique)
+  }
+}
+
+let currentSeries=null, currentSeason=null, currentEpisode=null;
+
+async function loadSeasonsView(tvId, title){
+  currentSeries={id: tvId, title};
+  const releasesEl=document.getElementById("releases");
+  releasesEl.innerHTML='<div class="loading-grid"><div class="loader"></div></div>';
+  // Hide filter bars for TV
+  document.querySelectorAll(".filter-bar").forEach(b=>b.style.display="none");
+  // Hide releases section header
+  const sec=document.querySelector(".releases-section h3");
+  if(sec)sec.innerHTML='📺 Temporadas';
+  
+  try{
+    const r=await fetch(`/api/discover/tv/${tvId}/seasons`);
+    const d=await r.json();
+    if(d.error||!d.seasons||!d.seasons.length){
+      releasesEl.innerHTML='<div class="empty">Nenhuma temporada encontrada</div>';
+      return;
+    }
+    releasesEl.innerHTML='<div class="season-tabs" id="season-tabs">'+
+      d.seasons.map(s=>`<button class="season-tab" onclick="loadEpisodes(${s.season_number})">T${s.season_number} <span style="opacity:0.6">(${s.episode_count})</span></button>`).join("")+
+      '</div><div id="episode-list"></div>';
+    // Auto-load first season
+    if(d.seasons.length){
+      loadEpisodes(d.seasons[0].season_number);
+      const firstTab=document.querySelector(".season-tab");
+      if(firstTab)firstTab.classList.add("active");
+    }
+  }catch(e){
+    releasesEl.innerHTML='<div class="empty">Erro: '+e.message+'</div>';
+  }
+}
+
+async function loadEpisodes(seasonNum){
+  document.querySelectorAll(".season-tab").forEach(t=>{
+    t.classList.toggle("active", t.textContent.startsWith("T"+seasonNum+" "));
+  });
+  currentSeason=seasonNum;
+  const epList=document.getElementById("episode-list");
+  if(!epList)return;
+  epList.innerHTML='<div class="loading-grid"><div class="loader"></div></div>';
+  try{
+    const r=await fetch(`/api/discover/tv/${currentSeries.id}/season/${seasonNum}`);
+    const d=await r.json();
+    if(d.error||!d.episodes||!d.episodes.length){
+      epList.innerHTML='<div class="empty">Nenhum episódio</div>';
+      return;
+    }
+    epList.innerHTML='<div class="ep-actions"><button class="btn btn-arr" onclick="searchSeasonReleases('+seasonNum+')">📦 Buscar pacote da temporada toda</button></div>'+
+      d.episodes.map(e=>{
+        const still=e.still_path?'<img class="ep-still" src="https://image.tmdb.org/t/p/w300'+e.still_path+'">':'<div class="ep-still ep-still-empty">📺</div>';
+        const date=e.air_date?e.air_date.split("-").reverse().join("/"):"";
+        return `<div class="ep-item" onclick="searchEpisodeReleases(${seasonNum},${e.episode_number},'${(e.name||"").replace(/'/g,"&apos;")}')">
+          ${still}
+          <div class="ep-info">
+            <div class="ep-num">E${String(e.episode_number).padStart(2,"0")}</div>
+            <div class="ep-name">${e.name||"Episódio "+e.episode_number}</div>
+            <div class="ep-meta">${date}${e.runtime?" · "+e.runtime+" min":""}${e.vote_average?" · ⭐ "+e.vote_average.toFixed(1):""}</div>
+            ${e.overview?'<div class="ep-overview">'+e.overview.slice(0,150)+(e.overview.length>150?"…":"")+'</div>':''}
+          </div>
+          <div class="ep-action">▶</div>
+        </div>`;
+      }).join("");
+  }catch(e){
+    epList.innerHTML='<div class="empty">Erro: '+e.message+'</div>';
+  }
+}
+
+async function searchEpisodeReleases(season, episode, epName){
+  currentEpisode={season, episode, name: epName};
+  const epList=document.getElementById("episode-list");
+  epList.innerHTML='<div style="margin-bottom:14px"><button class="btn" onclick="loadEpisodes('+season+')">← Voltar para temporada</button></div>'+
+    '<div style="font-size:14px;font-weight:600;margin-bottom:14px">📺 '+currentSeries.title+' · S'+String(season).padStart(2,"0")+'E'+String(episode).padStart(2,"0")+(epName?' · '+epName:"")+'</div>'+
+    '<div class="filter-bar"><button class="fpill active" data-sort="seeders">🌱 Seeders</button><button class="fpill" data-sort="size-asc">💾 Menor</button><button class="fpill" data-sort="size-desc">💾 Maior</button></div>'+
+    '<div id="episode-releases"><div class="loading-grid"><div class="loader"></div></div></div>';
+  try{
+    const r=await fetch(`/api/releases/episode?title=${encodeURIComponent(currentSeries.title)}&season=${season}&episode=${episode}`);
+    const data=await r.json();
+    renderEpReleases(Array.isArray(data)?data:[]);
+  }catch(e){
+    document.getElementById("episode-releases").innerHTML='<div class="empty">Erro: '+e.message+'</div>';
+  }
+}
+
+async function searchSeasonReleases(season){
+  currentEpisode={season, episode: null};
+  const epList=document.getElementById("episode-list");
+  epList.innerHTML='<div style="margin-bottom:14px"><button class="btn" onclick="loadEpisodes('+season+')">← Voltar</button></div>'+
+    '<div style="font-size:14px;font-weight:600;margin-bottom:14px">📦 '+currentSeries.title+' · Temporada '+season+' completa</div>'+
+    '<div id="episode-releases"><div class="loading-grid"><div class="loader"></div></div></div>';
+  try{
+    const r=await fetch(`/api/releases/episode?title=${encodeURIComponent(currentSeries.title)}&season=${season}&episode=`);
+    const data=await r.json();
+    renderEpReleases(Array.isArray(data)?data:[]);
+  }catch(e){
+    document.getElementById("episode-releases").innerHTML='<div class="empty">Erro: '+e.message+'</div>';
+  }
+}
+
+function renderEpReleases(rels){
+  const el=document.getElementById("episode-releases");
+  if(!el)return;
+  if(!rels.length){el.innerHTML='<div class="empty">Nenhum release encontrado</div>';return}
+  window._releasesAll=rels;
+  window._releases=rels;
+  el.innerHTML=rels.slice(0,30).map((r,i)=>{
+    const sz=r.size?(r.size/(1024*1024*1024)).toFixed(2)+" GB":"";
+    const seeders=r.seeders||0;
+    const indexer=r.indexer||"";
+    const isPrivate=r.indexerFlags&&r.indexerFlags.some(f=>f.toLowerCase().includes("private"))||indexer.toLowerCase().includes("bj");
+    const audioBR=r._audio_ptbr;
+    return '<div class="release">'
+      +'<div class="release-row1"><span class="release-name">'+(r.title||"?")+'</span></div>'
+      +'<div class="release-meta">'
+      +'<span class="indexer">📡 '+indexer+'</span>'
+      +(sz?'<span>💾 '+sz+'</span>':'')
+      +'<span>🌱 '+seeders+' seeders</span>'
+      +(isPrivate?'<span style="color:#f87171">🔒 privado</span>':'')
+      +(audioBR?'<span style="color:#86efac;font-weight:600">🇧🇷 ÁUDIO PT-BR</span>':'')
+      +'</div>'
+      +'<div class="release-actions">'
+      +(isPrivate?'<button class="btn btn-arr" onclick="grabQbit('+i+')">📥 Download direto (qBit)</button>':'<button class="btn btn-rd" onclick="grabRD('+i+')">⚡ Stream via RD</button>')
+      +'</div>'
+      +'</div>'
+  }).join("");
+}
+
+let activeFilters=new Set(),sortBy="seeders";
+function applyFilters(rels){
+  let out=rels.slice();
+  if(activeFilters.has("audio_ptbr"))out=out.filter(r=>r._audio_ptbr);
+  if(activeFilters.has("sub_ptbr"))out=out.filter(r=>r._sub_ptbr);
+  if(activeFilters.has("public"))out=out.filter(r=>!(r.indexerFlags||[]).some(f=>f.toLowerCase().includes("private"))&&!(r.indexer||"").toLowerCase().match(/bj|bjshare/));
+  if(activeFilters.has("private"))out=out.filter(r=>(r.indexerFlags||[]).some(f=>f.toLowerCase().includes("private"))||(r.indexer||"").toLowerCase().match(/bj|bjshare|private/));
+  if(activeFilters.has("2160p"))out=out.filter(r=>(r.title||"").match(/2160p|4k|uhd/i));
+  if(activeFilters.has("1080p"))out=out.filter(r=>(r.title||"").match(/1080p/i));
+  if(activeFilters.has("720p"))out=out.filter(r=>(r.title||"").match(/720p/i));
+  if(activeFilters.has("bluray"))out=out.filter(r=>(r.title||"").match(/bluray|brrip|bdrip|bdremux/i));
+  if(activeFilters.has("webdl"))out=out.filter(r=>(r.title||"").match(/web-?dl|webrip|web\./i));
+  if(sortBy==="seeders")out.sort((a,b)=>(b.seeders||0)-(a.seeders||0));
+  if(sortBy==="size-asc")out.sort((a,b)=>(a.size||0)-(b.size||0));
+  if(sortBy==="size-desc")out.sort((a,b)=>(b.size||0)-(a.size||0));
+  return out;
+}
+function toggleFilter(f){
+  if(activeFilters.has(f))activeFilters.delete(f);else activeFilters.add(f);
+  document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle("active",activeFilters.has(b.dataset.f)));
+  renderReleases(window._releasesAll||[]);
+}
+function setSort(s){
+  sortBy=s;
+  document.querySelectorAll('[data-sort]').forEach(b=>b.classList.toggle("active",b.dataset.sort===s));
+  renderReleases(window._releasesAll||[]);
+}
+function renderReleases(rels){
+  window._releasesAll=rels;
+  const filtered=applyFilters(rels);
+  const el=document.getElementById("releases");
+  if(!filtered.length){el.innerHTML='<div class="empty">Nenhum release combina com os filtros</div>';return}
+  el.innerHTML=filtered.slice(0,40).map((r,i)=>{
+    const sz=r.size?(r.size/(1024*1024*1024)).toFixed(2)+" GB":"";
+    const seeders=r.seeders||0;
+    const indexer=r.indexer||"";
+    const isPrivate=r.indexerFlags&&r.indexerFlags.some(f=>f.toLowerCase().includes("private"))||indexer.toLowerCase().includes("bj");
+    const audioBR=r._audio_ptbr;
+    const subBR=r._sub_ptbr&&!r._audio_ptbr;
+    return '<div class="release">'
+      +'<div class="release-row1"><span class="release-name">'+(r.title||"?")+'</span></div>'
+      +'<div class="release-meta">'
+      +'<span class="indexer">📡 '+indexer+'</span>'
+      +(sz?'<span>💾 '+sz+'</span>':'')
+      +'<span>🌱 '+seeders+' seeders</span>'
+      +(isPrivate?'<span style="color:#f87171">🔒 privado</span>':'')
+      +(audioBR?'<span style="color:#86efac;font-weight:600">🇧🇷 ÁUDIO PT-BR</span>':'')
+      +(subBR?'<span style="color:#fde047">🇧🇷 LEGENDA</span>':'')
+      +'</div>'
+      +'<div class="release-actions">'
+      +(isPrivate?'<button class="btn btn-arr" onclick=\'grabQbit('+i+')\'>📥 Download direto (qBit)</button>':'<button class="btn btn-rd" onclick=\'grabRD('+i+')\'>⚡ Stream via RD</button>')
+      +'</div>'
+      +'</div>'
+  }).join("");
+  window._releases=filtered
+}
+
+async function reSearchReleases(){
+  if(!currentItem)return;
+  const ptbr=0;
+  const title=currentItem.data.title||currentItem.data.name||"";
+  const orig=currentItem.data.original_title||currentItem.data.original_name||"";
+  document.getElementById("releases").innerHTML='<div class="loading-grid"><div class="loader"></div></div>';
+  const queries=[title];
+  if(orig&&orig!==title)queries.push(orig);
+  const allRel=[];
+  for(const q of queries){
+    try{
+      const rr=await fetch("/api/releases?ptbr="+ptbr+"&q="+encodeURIComponent(q));
+      const data=await rr.json();
+      if(Array.isArray(data))allRel.push(...data)
+    }catch(e){}
+  }
+  const seen=new Set();
+  const unique=allRel.filter(r=>{if(seen.has(r.guid))return false;seen.add(r.guid);return true});
+  renderReleases(unique)
+}
+
+async function grabRD(i){
+  const rel=window._releases[i];
+  const magnet=rel.magnetUrl||rel.downloadUrl||rel.guid;
+  if(!magnet)return toast("Sem magnet/URL",true);
+  toast("Enviando pra Real-Debrid...");
+  const r=await fetch("/api/grab/rd",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({magnet})});
+  const d=await r.json();
+  if(d.ok)toast("✅ Adicionado no RD! Aguarde 30-60s e cheque a biblioteca \"Real-Debrid Stream\" no Jellyfin");
+  else toast("❌ "+(d.error||"Erro"),true)
+}
+
+async function grabQbit(i){
+  const rel=window._releases[i];
+  const magnet=rel.magnetUrl||rel.downloadUrl||rel.guid;
+  if(!magnet)return toast("Sem magnet/URL",true);
+  toast("Enviando pro qBittorrent...");
+  const r=await fetch("/api/grab/qbit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({magnet})});
+  const d=await r.json();
+  if(d.ok)toast("✅ Baixando via qBittorrent! Ratio preservado pro tracker privado");
+  else toast("❌ "+(d.error||"Erro"),true)
+}
+
+async function addToArr(){
+  if(!currentItem)return;
+  const isTV=currentItem.type==="tv";
+  const url=isTV?"/api/grab/sonarr":"/api/grab/radarr";
+  const body={tmdb_id:currentItem.id};
+  if(isTV&&currentItem.data.external_ids&&currentItem.data.external_ids.tvdb_id)
+    body.tvdb_id=currentItem.data.external_ids.tvdb_id;
+  toast("Adicionando no "+(isTV?"Sonarr":"Radarr")+"...");
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.ok)toast("✅ Adicionado! Buscando release automático...");
+  else toast("❌ "+(d.error||"Erro"),true)
+}
+
+function closeModal(){document.getElementById("modal").classList.remove("show");currentItem=null}
+
+let currentPlayKey=null;
+async function playFile(lib,name){
+  const r=await fetch("/api/play-info/"+lib+"/"+encodeURIComponent(name));
+  const d=await r.json();
+  if(d.error){toast("❌ "+d.error,true);return}
+
+  document.getElementById("player-title").textContent=d.filename;
+  document.getElementById("player-meta").textContent=(d.size_gb?d.size_gb+" GB · ":"")+(d.extension?d.extension.toUpperCase():"")+(d.subtitles&&d.subtitles.length?" · "+d.subtitles.length+" leg":"");
+  document.getElementById("player-error").style.display="none";
+
+  const v=document.getElementById("video-player");
+  v.style.display="block";
+  // Limpa tracks antigos
+  while(v.firstChild)v.removeChild(v.firstChild);
+  // Adiciona source
+  const src=document.createElement("source");
+  src.src=d.url;
+  v.appendChild(src);
+  // Adiciona legendas
+  const subSelect=document.getElementById("player-subtitle");
+  subSelect.innerHTML='<option value="-1">Sem legenda</option>';
+  if(d.subtitles&&d.subtitles.length){
+    subSelect.style.display="inline-block";
+    d.subtitles.forEach((sub,i)=>{
+      const tr=document.createElement("track");
+      tr.kind="subtitles";tr.label=sub.name;tr.srclang=sub.lang;
+      tr.src=sub.url;
+      if(sub.default)tr.default=true;
+      v.appendChild(tr);
+      const opt=document.createElement("option");
+      opt.value=i;opt.textContent=sub.name;
+      if(sub.default)opt.selected=true;
+      subSelect.appendChild(opt);
+    });
+  }else{subSelect.style.display="none"}
+
+  currentPlayKey="resume:"+lib+":"+name;
+  // Resume position
+  const saved=localStorage.getItem(currentPlayKey);
+  if(saved){
+    v.addEventListener("loadedmetadata",()=>{
+      const t=parseFloat(saved);
+      if(t>5&&t<v.duration-30)v.currentTime=t;
+    },{once:true});
+  }
+  v.load();
+  document.getElementById("player-modal").classList.add("show");
+  v.focus();
+}
+
+function closePlayer(){
+  const v=document.getElementById("video-player");
+  if(currentPlayKey&&v.currentTime>5&&v.duration&&v.currentTime<v.duration-30){
+    localStorage.setItem(currentPlayKey,v.currentTime);
+  }else if(currentPlayKey){
+    localStorage.removeItem(currentPlayKey);
+  }
+  v.pause();v.removeAttribute("src");v.load();
+  document.getElementById("player-modal").classList.remove("show");
+}
+
+function setSpeed(s){document.getElementById("video-player").playbackRate=parseFloat(s)}
+
+function setSubtitle(idx){
+  const v=document.getElementById("video-player");
+  Array.from(v.textTracks).forEach((tr,i)=>{
+    tr.mode=(i===parseInt(idx))?"showing":"hidden";
+  });
+}
+
+// Save position periodically
+setInterval(()=>{
+  const v=document.getElementById("video-player");
+  if(currentPlayKey&&!v.paused&&v.currentTime>5){
+    localStorage.setItem(currentPlayKey,v.currentTime);
+  }
+},5000);
+
+// Detect codec error
+document.addEventListener("DOMContentLoaded",()=>{
+  const v=document.getElementById("video-player");
+  if(v){
+    v.addEventListener("error",e=>{
+      console.error("Player error",e);
+      v.style.display="none";
+      document.getElementById("player-error").style.display="flex";
+    });
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener("keydown",e=>{
+  const modal=document.getElementById("player-modal");
+  if(!modal.classList.contains("show"))return;
+  const v=document.getElementById("video-player");
+  if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
+  if(e.code==="Space"){e.preventDefault();v.paused?v.play():v.pause()}
+  else if(e.key==="ArrowLeft"){e.preventDefault();v.currentTime-=5}
+  else if(e.key==="ArrowRight"){e.preventDefault();v.currentTime+=5}
+  else if(e.key==="ArrowUp"){e.preventDefault();v.volume=Math.min(1,v.volume+0.1)}
+  else if(e.key==="ArrowDown"){e.preventDefault();v.volume=Math.max(0,v.volume-0.1)}
+  else if(e.key==="f"||e.key==="F"){if(document.fullscreenElement)document.exitFullscreen();else v.requestFullscreen()}
+  else if(e.key==="m"||e.key==="M"){v.muted=!v.muted}
+  else if(/^[0-9]$/.test(e.key)){if(v.duration)v.currentTime=v.duration*(parseInt(e.key)/10)}
+});
+
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+document.addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]");if(f)toggleFilter(f.dataset.f);
+  const s=e.target.closest("[data-sort]");if(s)setSort(s.dataset.sort);
+});
+document.getElementById("search-input").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closePlayer()}});
+
+tick();refreshStats();refreshList();refreshActivity();refreshJobs();
+setInterval(tick,1000);setInterval(refreshStats,10000);setInterval(refreshList,15000);setInterval(refreshActivity,15000);setInterval(refreshJobs,1500);
+</script>
+
+<div class="player-modal" id="player-modal">
+  <div class="player-topbar">
+    <div class="player-title-wrap">
+      <div class="player-title" id="player-title"></div>
+      <div class="player-meta" id="player-meta"></div>
+    </div>
+    <div class="player-actions">
+      <a class="player-action" id="player-jellyfin" href="https://jellyfin.santadoutrina.cloud" target="_blank" title="Abrir no Jellyfin">📺</a>
+      <button class="player-action" onclick="closePlayer()" title="Fechar (ESC)">×</button>
+    </div>
+  </div>
+  <video id="video-player" controls autoplay crossorigin="anonymous"></video>
+  <div class="player-controls">
+    <div class="player-shortcuts">
+      <span><kbd>Space</kbd> play</span><span><kbd>← →</kbd> ±5s</span><span><kbd>↑ ↓</kbd> volume</span><span><kbd>F</kbd> fullscreen</span><span><kbd>M</kbd> mute</span><span><kbd>0-9</kbd> jump %</span>
+    </div>
+    <div class="player-extras">
+      <select id="player-speed" onchange="setSpeed(this.value)">
+        <option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>
+      </select>
+      <select id="player-subtitle" onchange="setSubtitle(this.value)" style="display:none">
+        <option value="-1">Sem legenda</option>
+      </select>
+    </div>
+  </div>
+  <div class="player-error" id="player-error" style="display:none">
+    <div class="player-error-msg">Este formato/codec não é suportado pelo navegador.</div>
+    <button class="btn btn-arr" onclick="window.open('"'"'https://jellyfin.santadoutrina.cloud'"'"','"'"'_blank'"'"')">📺 Abrir no Jellyfin</button>
+  </div>
+</div>
+
+</body></html>
